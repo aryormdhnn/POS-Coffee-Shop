@@ -1,72 +1,83 @@
 import { useState, useCallback, useEffect } from 'react';
 import Header from './components/Header';
 import Sidebar from './components/Sidebar';
-import ProductGrid from './components/ProductGrid';
+import RegisterView from './components/ProductGrid';
 import OrderPanel from './components/OrderPanel';
+import OrderQueueView from './components/OrderQueueView';
 import AnalyticsView from './components/AnalyticsView';
 import InventoryView from './components/InventoryView';
+import CustomersView from './components/CustomersView';
 import HistoryView from './components/HistoryView';
+import StaffView from './components/StaffView';
+import SettingsView from './components/SettingsView';
 import PaymentModal from './components/PaymentModal';
-import { products, inventoryItems } from './data';
-import type { ViewType, CartItem, Product } from './types';
+import { menuItems, mockOrders, ingredientItems } from './data';
+import type { ViewType, CartItem, OrderType, Order, OrderStatus, PaymentMethod } from './types';
 
 function App() {
   const [activeView, setActiveView] = useState<ViewType>('register');
   const [cart, setCart] = useState<CartItem[]>([]);
   const [searchQuery, setSearchQuery] = useState('');
-  const [orderNumber, setOrderNumber] = useState('#ORD-0088');
+  const [orderNumber, setOrderNumber] = useState('#ORD-0051');
+  const [orderType, setOrderType] = useState<OrderType>('dine-in');
+  const [customerName, setCustomerName] = useState('');
   const [showModal, setShowModal] = useState(false);
-  const [payMethod, setPayMethod] = useState<'cash' | 'card' | 'qr'>('cash');
+  const [payMethod, setPayMethod] = useState<PaymentMethod>('cash');
   const [payTotal, setPayTotal] = useState(0);
+  const [orders, setOrders] = useState<Order[]>(mockOrders);
 
-  const inventoryAlertCount = inventoryItems.filter(i => i.status === 'critical' || i.status === 'low').length;
+  const inventoryAlertCount = ingredientItems.filter(i => i.status === 'critical' || i.status === 'low').length;
+  const queueCount = orders.filter(o => o.status === 'pending' || o.status === 'preparing').length;
 
-  const addToCart = useCallback((product: Product) => {
-    setCart(prev => {
-      const existing = prev.find(item => item.product.id === product.id);
-      if (existing) {
-        return prev.map(item =>
-          item.product.id === product.id
-            ? { ...item, quantity: item.quantity + 1 }
-            : item
-        );
-      }
-      return [...prev, { product, quantity: 1 }];
-    });
+  const addToCart = useCallback((item: CartItem) => {
+    setCart(prev => [...prev, item]);
   }, []);
 
-  const updateQty = useCallback((productId: string, delta: number) => {
-    setCart(prev => {
-      return prev
-        .map(item =>
-          item.product.id === productId
-            ? { ...item, quantity: item.quantity + delta }
-            : item
-        )
-        .filter(item => item.quantity > 0);
-    });
+  const updateQty = useCallback((cartItemId: string, delta: number) => {
+    setCart(prev =>
+      prev.map(item => item.id === cartItemId ? { ...item, quantity: item.quantity + delta } : item)
+        .filter(item => item.quantity > 0)
+    );
   }, []);
 
-  const clearCart = useCallback(() => {
-    setCart([]);
-  }, []);
+  const clearCart = useCallback(() => setCart([]), []);
 
-  const handlePay = useCallback((method: 'cash' | 'card' | 'qr') => {
-    const subtotal = cart.reduce((sum, item) => sum + item.product.price * item.quantity, 0);
+  const handlePay = useCallback((method: PaymentMethod) => {
+    const subtotal = cart.reduce((sum, item) => sum + item.totalPrice * item.quantity, 0);
     const total = subtotal * 1.1;
     setPayMethod(method);
     setPayTotal(total);
     setShowModal(true);
-  }, [cart]);
+
+    // Add to order queue
+    const newOrder: Order = {
+      id: orderNumber.replace('#', ''),
+      customerName: customerName || 'Walk-in',
+      items: cart,
+      orderType,
+      status: 'pending',
+      paymentMethod: method,
+      subtotal,
+      tax: subtotal * 0.1,
+      total,
+      createdAt: new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }),
+      notes: cart.map(i => i.notes).filter(Boolean).join(', '),
+    };
+    setOrders(prev => [newOrder, ...prev]);
+  }, [cart, orderNumber, customerName, orderType]);
 
   const handleModalClose = useCallback(() => {
     setShowModal(false);
     setCart([]);
-    // Increment order number
+    setCustomerName('');
     setOrderNumber(prev => {
       const num = parseInt(prev.replace('#ORD-', '')) + 1;
       return `#ORD-${num.toString().padStart(4, '0')}`;
     });
+  }, []);
+
+  const handleUpdateOrderStatus = useCallback((orderId: string, newStatus: OrderStatus) => {
+    setOrders(prev => prev.map(o => o.id === orderId ? { ...o, status: newStatus } : o));
   }, []);
 
   // Keyboard shortcuts
@@ -78,7 +89,7 @@ function App() {
       }
       if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
         e.preventDefault();
-        document.querySelector<HTMLInputElement>('input[type="text"]')?.focus();
+        document.querySelector<HTMLInputElement>('input[placeholder*="Search"]')?.focus();
       }
     };
     window.addEventListener('keydown', handler);
@@ -93,32 +104,37 @@ function App() {
         <Sidebar
           activeView={activeView}
           onViewChange={setActiveView}
-          inventoryAlertCount={inventoryAlertCount}
+          queueCount={queueCount}
+          inventoryAlerts={inventoryAlertCount}
         />
 
-        {/* Main Content Area */}
         <div className="flex-1 flex min-h-0">
           <div className="flex-1 p-5 min-h-0 flex flex-col">
             {activeView === 'register' && (
-              <ProductGrid
-                products={products}
-                searchQuery={searchQuery}
-                onAddToCart={addToCart}
-              />
+              <RegisterView products={menuItems} searchQuery={searchQuery} onAddToCart={addToCart} />
+            )}
+            {activeView === 'queue' && (
+              <OrderQueueView orders={orders} onUpdateStatus={handleUpdateOrderStatus} />
             )}
             {activeView === 'analytics' && <AnalyticsView />}
             {activeView === 'inventory' && <InventoryView />}
+            {activeView === 'customers' && <CustomersView />}
             {activeView === 'history' && <HistoryView />}
+            {activeView === 'staff' && <StaffView />}
+            {activeView === 'settings' && <SettingsView />}
           </div>
 
-          {/* Order panel always visible on register */}
           {activeView === 'register' && (
             <OrderPanel
               cart={cart}
+              orderType={orderType}
+              onOrderTypeChange={setOrderType}
               onUpdateQty={updateQty}
               onClear={clearCart}
               onPay={handlePay}
               orderNumber={orderNumber}
+              customerName={customerName}
+              onCustomerNameChange={setCustomerName}
             />
           )}
         </div>
@@ -133,19 +149,12 @@ function App() {
           <span>Last sync: Just now</span>
         </div>
         <div className="flex items-center gap-3">
-          <span className="bg-[var(--color-bg)] px-2 py-0.5 rounded font-mono">Ctrl+K</span>
-          <span>Search</span>
-          <span className="bg-[var(--color-bg)] px-2 py-0.5 rounded font-mono">Esc</span>
-          <span>Clear</span>
+          <span className="bg-[var(--color-bg)] px-2 py-0.5 rounded font-mono">Ctrl+K</span><span>Search</span>
+          <span className="bg-[var(--color-bg)] px-2 py-0.5 rounded font-mono">Esc</span><span>Clear</span>
         </div>
       </footer>
 
-      <PaymentModal
-        show={showModal}
-        total={payTotal}
-        method={payMethod}
-        onClose={handleModalClose}
-      />
+      <PaymentModal show={showModal} total={payTotal} method={payMethod} onClose={handleModalClose} />
     </div>
   );
 }

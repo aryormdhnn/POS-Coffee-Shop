@@ -1,54 +1,98 @@
-import type { Product } from '../types';
+import { useState } from 'react';
+import type { MenuItem, CartItem, DrinkCustomization } from '../types';
+import { SIZE_PRICES, TOPPING_PRICE, TOPPINGS_LIST } from '../types';
 
-interface ProductGridProps {
-    products: Product[];
+interface RegisterViewProps {
+    products: MenuItem[];
     searchQuery: string;
-    onAddToCart: (product: Product) => void;
+    onAddToCart: (item: CartItem) => void;
 }
 
 const categories = [
-    { key: 'all', label: 'All Items' },
-    { key: 'food', label: '🍔 Food' },
-    { key: 'drinks', label: '🥤 Drinks' },
-    { key: 'snacks', label: '🍪 Snacks' },
-    { key: 'desserts', label: '🍰 Desserts' },
+    { key: 'all', label: 'All' },
+    { key: 'coffee', label: '☕ Coffee' },
+    { key: 'non-coffee', label: '🥤 Non-Coffee' },
+    { key: 'tea', label: '🍵 Tea' },
+    { key: 'food', label: '🥪 Food' },
+    { key: 'pastry', label: '🥐 Pastry' },
 ];
 
-import { useState } from 'react';
-
-export default function ProductGrid({ products, searchQuery, onAddToCart }: ProductGridProps) {
+export default function RegisterView({ products, searchQuery, onAddToCart }: RegisterViewProps) {
     const [activeCategory, setActiveCategory] = useState('all');
     const [tappedId, setTappedId] = useState<string | null>(null);
+    const [customizing, setCustomizing] = useState<MenuItem | null>(null);
+    const [customization, setCustomization] = useState<DrinkCustomization>({ size: 'medium', sugar: 'normal', ice: 'normal', toppings: [] });
+    const [notes, setNotes] = useState('');
 
     const filtered = products.filter((p) => {
         const matchCategory = activeCategory === 'all' || p.category === activeCategory;
         const matchSearch = !searchQuery || p.name.toLowerCase().includes(searchQuery.toLowerCase());
-        return matchCategory && matchSearch;
+        return matchCategory && matchSearch && p.available;
     });
 
-    const handleTap = (product: Product) => {
-        setTappedId(product.id);
-        onAddToCart(product);
-        setTimeout(() => setTappedId(null), 300);
+    const handleProductTap = (product: MenuItem) => {
+        if (product.isCustomizable) {
+            setCustomizing(product);
+            setCustomization({ size: 'medium', sugar: 'normal', ice: 'normal', toppings: [] });
+            setNotes('');
+        } else {
+            setTappedId(product.id);
+            const cartItem: CartItem = {
+                id: `${product.id}-${Date.now()}`,
+                product,
+                quantity: 1,
+                notes: '',
+                totalPrice: product.basePrice,
+            };
+            onAddToCart(cartItem);
+            setTimeout(() => setTappedId(null), 300);
+        }
+    };
+
+    const toggleTopping = (topping: string) => {
+        setCustomization(prev => ({
+            ...prev,
+            toppings: prev.toppings.includes(topping)
+                ? prev.toppings.filter(t => t !== topping)
+                : [...prev.toppings, topping],
+        }));
+    };
+
+    const getCustomPrice = () => {
+        if (!customizing) return 0;
+        return customizing.basePrice + SIZE_PRICES[customization.size] + customization.toppings.length * TOPPING_PRICE;
+    };
+
+    const handleAddCustomized = () => {
+        if (!customizing) return;
+        const cartItem: CartItem = {
+            id: `${customizing.id}-${Date.now()}`,
+            product: customizing,
+            quantity: 1,
+            customization: { ...customization },
+            notes,
+            totalPrice: getCustomPrice(),
+        };
+        onAddToCart(cartItem);
+        setCustomizing(null);
+        setNotes('');
     };
 
     return (
-        <section className="flex-1 flex flex-col min-h-0">
+        <section className="flex-1 flex flex-col min-h-0 relative">
             {/* Header + Tabs */}
             <div className="flex items-center justify-between mb-4 flex-wrap gap-3">
-                <h1 className="text-2xl font-bold text-[var(--color-text)]">Register</h1>
+                <h1 className="text-2xl font-bold text-[var(--color-text)]">Menu</h1>
                 <div className="flex gap-2 overflow-x-auto pb-1">
                     {categories.map((cat) => (
                         <button
                             key={cat.key}
                             onClick={() => setActiveCategory(cat.key)}
-                            className={`
-                px-4 py-2 rounded-xl text-sm font-medium whitespace-nowrap transition-all duration-200
+                            className={`px-4 py-2 rounded-xl text-sm font-medium whitespace-nowrap transition-all duration-200
                 ${activeCategory === cat.key
-                                    ? 'bg-[var(--color-primary)] text-white shadow-md shadow-[var(--color-primary)]/25'
+                                    ? 'bg-amber-700 text-white shadow-md shadow-amber-700/25'
                                     : 'bg-white text-[var(--color-text-secondary)] hover:bg-gray-50 border border-[var(--color-border)]'
-                                }
-              `}
+                                }`}
                         >
                             {cat.label}
                         </button>
@@ -56,53 +100,126 @@ export default function ProductGrid({ products, searchQuery, onAddToCart }: Prod
                 </div>
             </div>
 
-            {/* Product Cards Grid */}
+            {/* Product Grid */}
             <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 overflow-y-auto flex-1 pr-1 pb-2 content-start">
                 {filtered.map((product, index) => (
                     <button
                         key={product.id}
-                        onClick={() => handleTap(product)}
-                        className={`
-              group relative flex flex-col items-center p-4 rounded-2xl bg-white border border-[var(--color-border)]
-              hover:border-[var(--color-primary)]/40 hover:shadow-lg hover:shadow-[var(--color-primary)]/10 hover:-translate-y-0.5
+                        onClick={() => handleProductTap(product)}
+                        className={`group relative flex flex-col items-center p-4 rounded-2xl bg-white border border-[var(--color-border)]
+              hover:border-amber-600/40 hover:shadow-lg hover:shadow-amber-600/10 hover:-translate-y-0.5
               active:scale-95 transition-all duration-200 cursor-pointer text-left
-              ${tappedId === product.id ? 'ring-2 ring-[var(--color-primary)] scale-95' : ''}
-            `}
+              ${tappedId === product.id ? 'ring-2 ring-amber-600 scale-95' : ''}`}
                         style={{ animationDelay: `${index * 30}ms`, animation: 'slideUp 0.3s ease forwards' }}
                     >
-                        {/* Emoji container */}
-                        <div
-                            className="w-16 h-16 rounded-2xl flex items-center justify-center text-3xl mb-3 transition-transform group-hover:scale-110"
-                            style={{ backgroundColor: product.color }}
-                        >
+                        <div className="w-14 h-14 rounded-2xl flex items-center justify-center text-2xl mb-2.5 transition-transform group-hover:scale-110" style={{ backgroundColor: product.color }}>
                             {product.emoji}
                         </div>
-                        <span className="text-sm font-semibold text-[var(--color-text)] text-center leading-tight mb-1">
-                            {product.name}
-                        </span>
-                        <span className="text-base font-bold text-[var(--color-primary)]">
-                            ${product.price.toFixed(2)}
-                        </span>
-
-                        {/* Quick add indicator */}
-                        <div className="absolute top-2 right-2 w-6 h-6 rounded-full bg-[var(--color-primary)]/0 group-hover:bg-[var(--color-primary)] flex items-center justify-center transition-all duration-200 opacity-0 group-hover:opacity-100">
-                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="3" strokeLinecap="round">
-                                <path d="M12 5v14M5 12h14" />
-                            </svg>
+                        <span className="text-sm font-semibold text-[var(--color-text)] text-center leading-tight mb-1">{product.name}</span>
+                        <span className="text-base font-bold text-amber-700">${product.basePrice.toFixed(2)}</span>
+                        {product.isCustomizable && (
+                            <span className="mt-1 text-[10px] font-medium text-amber-600 bg-amber-50 px-2 py-0.5 rounded-md">Customizable</span>
+                        )}
+                        <div className="absolute top-2 right-2 w-6 h-6 rounded-full bg-amber-700/0 group-hover:bg-amber-700 flex items-center justify-center transition-all duration-200 opacity-0 group-hover:opacity-100">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="3" strokeLinecap="round"><path d="M12 5v14M5 12h14" /></svg>
                         </div>
                     </button>
                 ))}
-
                 {filtered.length === 0 && (
                     <div className="col-span-full flex flex-col items-center justify-center py-16 text-[var(--color-text-secondary)]">
-                        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" className="mb-3 opacity-40">
-                            <circle cx="11" cy="11" r="8" /><path d="m21 21-4.35-4.35" />
-                        </svg>
                         <p className="text-lg font-medium">No products found</p>
                         <p className="text-sm">Try a different search or category</p>
                     </div>
                 )}
             </div>
+
+            {/* ===== DRINK CUSTOMIZATION MODAL ===== */}
+            {customizing && (
+                <div className="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 flex items-center justify-center" onClick={() => setCustomizing(null)}>
+                    <div className="bg-white rounded-3xl p-6 w-[440px] max-h-[90vh] overflow-y-auto shadow-2xl" onClick={(e) => e.stopPropagation()} style={{ animation: 'scaleIn 0.25s ease' }}>
+                        {/* Header */}
+                        <div className="flex items-center gap-3 mb-5">
+                            <div className="w-14 h-14 rounded-2xl flex items-center justify-center text-3xl" style={{ backgroundColor: customizing.color }}>
+                                {customizing.emoji}
+                            </div>
+                            <div>
+                                <h2 className="text-lg font-bold text-[var(--color-text)]">{customizing.name}</h2>
+                                <p className="text-sm text-[var(--color-text-secondary)]">Customize your drink</p>
+                            </div>
+                            <button onClick={() => setCustomizing(null)} className="ml-auto w-8 h-8 rounded-lg hover:bg-gray-100 flex items-center justify-center text-gray-400">✕</button>
+                        </div>
+
+                        {/* Size */}
+                        <div className="mb-4">
+                            <label className="text-xs font-semibold text-[var(--color-text-secondary)] uppercase tracking-wider mb-2 block">Size</label>
+                            <div className="grid grid-cols-3 gap-2">
+                                {(['small', 'medium', 'large'] as const).map((s) => (
+                                    <button key={s} onClick={() => setCustomization(prev => ({ ...prev, size: s }))}
+                                        className={`h-11 rounded-xl text-sm font-semibold capitalize transition-all
+                      ${customization.size === s ? 'bg-amber-700 text-white shadow-md' : 'bg-[var(--color-bg)] text-[var(--color-text)] hover:bg-gray-100 border border-[var(--color-border)]'}`}>
+                                        {s} {SIZE_PRICES[s] > 0 && `+$${SIZE_PRICES[s].toFixed(2)}`}
+                                    </button>
+                                ))}
+                            </div>
+                        </div>
+
+                        {/* Sugar */}
+                        <div className="mb-4">
+                            <label className="text-xs font-semibold text-[var(--color-text-secondary)] uppercase tracking-wider mb-2 block">Sugar Level</label>
+                            <div className="grid grid-cols-4 gap-2">
+                                {(['none', 'less', 'normal', 'extra'] as const).map((s) => (
+                                    <button key={s} onClick={() => setCustomization(prev => ({ ...prev, sugar: s }))}
+                                        className={`h-10 rounded-xl text-xs font-semibold capitalize transition-all
+                      ${customization.sugar === s ? 'bg-amber-700 text-white shadow-md' : 'bg-[var(--color-bg)] text-[var(--color-text)] hover:bg-gray-100 border border-[var(--color-border)]'}`}>
+                                        {s === 'none' ? '0%' : s === 'less' ? '50%' : s === 'normal' ? '100%' : '150%'}
+                                    </button>
+                                ))}
+                            </div>
+                        </div>
+
+                        {/* Ice */}
+                        <div className="mb-4">
+                            <label className="text-xs font-semibold text-[var(--color-text-secondary)] uppercase tracking-wider mb-2 block">Ice Level</label>
+                            <div className="grid grid-cols-4 gap-2">
+                                {(['none', 'less', 'normal', 'extra'] as const).map((s) => (
+                                    <button key={s} onClick={() => setCustomization(prev => ({ ...prev, ice: s }))}
+                                        className={`h-10 rounded-xl text-xs font-semibold capitalize transition-all
+                      ${customization.ice === s ? 'bg-amber-700 text-white shadow-md' : 'bg-[var(--color-bg)] text-[var(--color-text)] hover:bg-gray-100 border border-[var(--color-border)]'}`}>
+                                        {s === 'none' ? 'Hot 🔥' : s === 'less' ? 'Less 🧊' : s === 'normal' ? 'Normal' : 'Extra 🧊🧊'}
+                                    </button>
+                                ))}
+                            </div>
+                        </div>
+
+                        {/* Toppings */}
+                        <div className="mb-4">
+                            <label className="text-xs font-semibold text-[var(--color-text-secondary)] uppercase tracking-wider mb-2 block">Toppings (+${TOPPING_PRICE.toFixed(2)} each)</label>
+                            <div className="grid grid-cols-2 gap-2">
+                                {TOPPINGS_LIST.map((t) => (
+                                    <button key={t} onClick={() => toggleTopping(t)}
+                                        className={`h-10 rounded-xl text-xs font-semibold transition-all flex items-center justify-center gap-1
+                      ${customization.toppings.includes(t) ? 'bg-amber-100 text-amber-800 border-2 border-amber-400' : 'bg-[var(--color-bg)] text-[var(--color-text)] hover:bg-gray-100 border border-[var(--color-border)]'}`}>
+                                        {customization.toppings.includes(t) && '✓'} {t}
+                                    </button>
+                                ))}
+                            </div>
+                        </div>
+
+                        {/* Notes */}
+                        <div className="mb-5">
+                            <label className="text-xs font-semibold text-[var(--color-text-secondary)] uppercase tracking-wider mb-2 block">Notes</label>
+                            <input type="text" value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="e.g. Extra hot, no foam..."
+                                className="w-full h-10 px-3 rounded-xl border border-[var(--color-border)] text-sm focus:outline-none focus:ring-2 focus:ring-amber-600/20 focus:border-amber-600" />
+                        </div>
+
+                        {/* Add Button */}
+                        <button onClick={handleAddCustomized}
+                            className="w-full h-12 rounded-xl bg-amber-700 text-white font-bold text-base hover:bg-amber-800 active:scale-[0.98] transition-all shadow-lg shadow-amber-700/25 flex items-center justify-center gap-2">
+                            Add to Order — ${getCustomPrice().toFixed(2)}
+                        </button>
+                    </div>
+                </div>
+            )}
         </section>
     );
 }
