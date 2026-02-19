@@ -70,8 +70,8 @@ export default function OrderPanel({ cart, orderType, onOrderTypeChange, onUpdat
                         {cart.map((item) => (
                             <div key={item.id} className="p-3 rounded-xl bg-[var(--color-bg)] hover:bg-gray-100 transition-colors" style={{ animation: 'slideUp 0.25s ease forwards' }}>
                                 <div className="flex items-start gap-2.5">
-                                    <div className="w-9 h-9 rounded-lg flex items-center justify-center text-lg shrink-0" style={{ backgroundColor: item.product.color }}>
-                                        {item.product.emoji}
+                                    <div className="w-10 h-10 rounded-lg overflow-hidden shrink-0">
+                                        <img src={item.product.image} alt={item.product.name} className="w-full h-full object-cover" />
                                     </div>
                                     <div className="flex-1 min-w-0">
                                         <p className="text-sm font-semibold text-[var(--color-text)] truncate">{item.product.name}</p>

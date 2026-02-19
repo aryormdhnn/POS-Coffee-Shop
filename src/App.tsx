@@ -10,7 +10,7 @@ import CustomersView from './components/CustomersView';
 import HistoryView from './components/HistoryView';
 import StaffView from './components/StaffView';
 import SettingsView from './components/SettingsView';
-import PaymentModal from './components/PaymentModal';
+import CheckoutModal from './components/CheckoutModal';
 import { menuItems, mockOrders, ingredientItems } from './data';
 import type { ViewType, CartItem, OrderType, Order, OrderStatus, PaymentMethod } from './types';
 
@@ -22,8 +22,9 @@ function App() {
   const [orderType, setOrderType] = useState<OrderType>('dine-in');
   const [customerName, setCustomerName] = useState('');
   const [showModal, setShowModal] = useState(false);
-  const [payMethod, setPayMethod] = useState<PaymentMethod>('cash');
   const [payTotal, setPayTotal] = useState(0);
+  const [paySubtotal, setPaySubtotal] = useState(0);
+  const [payTax, setPayTax] = useState(0);
   const [orders, setOrders] = useState<Order[]>(mockOrders);
 
   const inventoryAlertCount = ingredientItems.filter(i => i.status === 'critical' || i.status === 'low').length;
@@ -44,8 +45,10 @@ function App() {
 
   const handlePay = useCallback((method: PaymentMethod) => {
     const subtotal = cart.reduce((sum, item) => sum + item.totalPrice * item.quantity, 0);
-    const total = subtotal * 1.1;
-    setPayMethod(method);
+    const tax = subtotal * 0.1;
+    const total = subtotal + tax;
+    setPaySubtotal(subtotal);
+    setPayTax(tax);
     setPayTotal(total);
     setShowModal(true);
 
@@ -58,7 +61,7 @@ function App() {
       status: 'pending',
       paymentMethod: method,
       subtotal,
-      tax: subtotal * 0.1,
+      tax,
       total,
       createdAt: new Date().toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' }),
       notes: cart.map(i => i.notes).filter(Boolean).join(', '),
@@ -154,7 +157,17 @@ function App() {
         </div>
       </footer>
 
-      <PaymentModal show={showModal} total={payTotal} method={payMethod} onClose={handleModalClose} />
+      <CheckoutModal
+        show={showModal}
+        cart={cart}
+        orderNumber={orderNumber}
+        customerName={customerName}
+        orderType={orderType}
+        subtotal={paySubtotal}
+        tax={payTax}
+        total={payTotal}
+        onClose={handleModalClose}
+      />
     </div>
   );
 }

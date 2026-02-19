@@ -3,38 +3,38 @@ import type { MenuItem, Order, IngredientItem, Customer, LoyaltyReward, StaffMem
 // ===== COFFEE MENU =====
 export const menuItems: MenuItem[] = [
     // Coffee
-    { id: 'm1', name: 'Espresso', category: 'coffee', basePrice: 3.50, emoji: '☕', color: '#f5e6d3', isCustomizable: true, available: true },
-    { id: 'm2', name: 'Americano', category: 'coffee', basePrice: 4.00, emoji: '☕', color: '#e8d5c4', isCustomizable: true, available: true },
-    { id: 'm3', name: 'Cappuccino', category: 'coffee', basePrice: 4.50, emoji: '☕', color: '#f0e0d0', isCustomizable: true, available: true },
-    { id: 'm4', name: 'Café Latte', category: 'coffee', basePrice: 4.50, emoji: '🥛', color: '#fef3e2', isCustomizable: true, available: true },
-    { id: 'm5', name: 'Mocha', category: 'coffee', basePrice: 5.00, emoji: '🍫', color: '#e6d2c0', isCustomizable: true, available: true },
-    { id: 'm6', name: 'Caramel Macchiato', category: 'coffee', basePrice: 5.50, emoji: '🍯', color: '#fdecd0', isCustomizable: true, available: true },
-    { id: 'm7', name: 'Flat White', category: 'coffee', basePrice: 4.50, emoji: '☕', color: '#f5ebe0', isCustomizable: true, available: true },
-    { id: 'm8', name: 'Affogato', category: 'coffee', basePrice: 5.50, emoji: '🍨', color: '#fce7f3', isCustomizable: false, available: true },
+    { id: 'm1', name: 'Espresso', category: 'coffee', basePrice: 3.50, emoji: '☕', image: 'https://images.unsplash.com/photo-1510707577719-ae7c14805e3a?w=400&h=400&fit=crop&crop=center&q=80', color: '#f5e6d3', isCustomizable: true, available: true },
+    { id: 'm2', name: 'Americano', category: 'coffee', basePrice: 4.00, emoji: '☕', image: 'https://images.unsplash.com/photo-1551030173-122aabc4489c?w=400&h=400&fit=crop&crop=center&q=80', color: '#e8d5c4', isCustomizable: true, available: true },
+    { id: 'm3', name: 'Cappuccino', category: 'coffee', basePrice: 4.50, emoji: '☕', image: 'https://images.unsplash.com/photo-1572442388796-11668a67e53d?w=400&h=400&fit=crop&crop=center&q=80', color: '#f0e0d0', isCustomizable: true, available: true },
+    { id: 'm4', name: 'Café Latte', category: 'coffee', basePrice: 4.50, emoji: '🥛', image: 'https://images.unsplash.com/photo-1461023058943-07fcbe16d735?w=400&h=400&fit=crop&crop=center&q=80', color: '#fef3e2', isCustomizable: true, available: true },
+    { id: 'm5', name: 'Mocha', category: 'coffee', basePrice: 5.00, emoji: '🍫', image: 'https://images.unsplash.com/photo-1578314675249-a6910f80cc4e?w=400&h=400&fit=crop&crop=center&q=80', color: '#e6d2c0', isCustomizable: true, available: true },
+    { id: 'm6', name: 'Caramel Macchiato', category: 'coffee', basePrice: 5.50, emoji: '🍯', image: 'https://images.unsplash.com/photo-1485808191679-5f86510681a2?w=400&h=400&fit=crop&crop=center&q=80', color: '#fdecd0', isCustomizable: true, available: true },
+    { id: 'm7', name: 'Flat White', category: 'coffee', basePrice: 4.50, emoji: '☕', image: 'https://images.unsplash.com/photo-1577968897966-3d4325b36b61?w=400&h=400&fit=crop&crop=center&q=80', color: '#f5ebe0', isCustomizable: true, available: true },
+    { id: 'm8', name: 'Affogato', category: 'coffee', basePrice: 5.50, emoji: '🍨', image: 'https://images.unsplash.com/photo-1594631252845-29fc4cc8cde9?w=400&h=400&fit=crop&crop=center&q=80', color: '#fce7f3', isCustomizable: false, available: true },
 
     // Non-Coffee
-    { id: 'm9', name: 'Chocolate', category: 'non-coffee', basePrice: 4.50, emoji: '🍫', color: '#f5e6d3', isCustomizable: true, available: true },
-    { id: 'm10', name: 'Vanilla Milkshake', category: 'non-coffee', basePrice: 5.00, emoji: '🥤', color: '#fef9c3', isCustomizable: true, available: true },
-    { id: 'm11', name: 'Strawberry Smoothie', category: 'non-coffee', basePrice: 5.50, emoji: '🍓', color: '#fce7f3', isCustomizable: true, available: true },
-    { id: 'm12', name: 'Mango Juice', category: 'non-coffee', basePrice: 4.00, emoji: '🥭', color: '#fef3c7', isCustomizable: false, available: true },
+    { id: 'm9', name: 'Chocolate', category: 'non-coffee', basePrice: 4.50, emoji: '🍫', image: 'https://images.unsplash.com/photo-1542990253-0d0f5be5f0ed?w=400&h=400&fit=crop&crop=center&q=80', color: '#f5e6d3', isCustomizable: true, available: true },
+    { id: 'm10', name: 'Vanilla Milkshake', category: 'non-coffee', basePrice: 5.00, emoji: '🥤', image: 'https://images.unsplash.com/photo-1572490122747-3968b75cc699?w=400&h=400&fit=crop&crop=center&q=80', color: '#fef9c3', isCustomizable: true, available: true },
+    { id: 'm11', name: 'Strawberry Smoothie', category: 'non-coffee', basePrice: 5.50, emoji: '🍓', image: 'https://images.unsplash.com/photo-1553530666-ba11a7da3888?w=400&h=400&fit=crop&crop=center&q=80', color: '#fce7f3', isCustomizable: true, available: true },
+    { id: 'm12', name: 'Mango Juice', category: 'non-coffee', basePrice: 4.00, emoji: '🥭', image: 'https://images.unsplash.com/photo-1546173159-315724a31696?w=400&h=400&fit=crop&crop=center&q=80', color: '#fef3c7', isCustomizable: false, available: true },
 
     // Tea
-    { id: 'm13', name: 'Matcha Latte', category: 'tea', basePrice: 5.00, emoji: '🍵', color: '#dcfce7', isCustomizable: true, available: true },
-    { id: 'm14', name: 'Earl Grey', category: 'tea', basePrice: 3.50, emoji: '🫖', color: '#e0e7ff', isCustomizable: true, available: true },
-    { id: 'm15', name: 'Jasmine Tea', category: 'tea', basePrice: 3.50, emoji: '🌸', color: '#fdf2f8', isCustomizable: true, available: true },
-    { id: 'm16', name: 'Thai Tea', category: 'tea', basePrice: 4.50, emoji: '🧋', color: '#ffedd5', isCustomizable: true, available: true },
+    { id: 'm13', name: 'Matcha Latte', category: 'tea', basePrice: 5.00, emoji: '🍵', image: 'https://images.unsplash.com/photo-1515823064-d6e0c04616a7?w=400&h=400&fit=crop&crop=center&q=80', color: '#dcfce7', isCustomizable: true, available: true },
+    { id: 'm14', name: 'Earl Grey', category: 'tea', basePrice: 3.50, emoji: '🫖', image: 'https://images.unsplash.com/photo-1597318181409-cf64d0b5d8a2?w=400&h=400&fit=crop&crop=center&q=80', color: '#e0e7ff', isCustomizable: true, available: true },
+    { id: 'm15', name: 'Jasmine Tea', category: 'tea', basePrice: 3.50, emoji: '🌸', image: 'https://images.unsplash.com/photo-1556679343-c7306c1976bc?w=400&h=400&fit=crop&crop=center&q=80', color: '#fdf2f8', isCustomizable: true, available: true },
+    { id: 'm16', name: 'Thai Tea', category: 'tea', basePrice: 4.50, emoji: '🧋', image: 'https://images.unsplash.com/photo-1558857563-b371033873b8?w=400&h=400&fit=crop&crop=center&q=80', color: '#ffedd5', isCustomizable: true, available: true },
 
     // Food
-    { id: 'm17', name: 'Club Sandwich', category: 'food', basePrice: 7.50, emoji: '🥪', color: '#fef3c7', isCustomizable: false, available: true },
-    { id: 'm18', name: 'Chicken Wrap', category: 'food', basePrice: 6.50, emoji: '🌯', color: '#f0fdf4', isCustomizable: false, available: true },
-    { id: 'm19', name: 'Caesar Salad', category: 'food', basePrice: 6.00, emoji: '🥗', color: '#d1fae5', isCustomizable: false, available: true },
+    { id: 'm17', name: 'Club Sandwich', category: 'food', basePrice: 7.50, emoji: '🥪', image: 'https://images.unsplash.com/photo-1528735602780-2552fd46c7af?w=400&h=400&fit=crop&crop=center&q=80', color: '#fef3c7', isCustomizable: false, available: true },
+    { id: 'm18', name: 'Chicken Wrap', category: 'food', basePrice: 6.50, emoji: '🌯', image: 'https://images.unsplash.com/photo-1626700051175-6818013e1d4f?w=400&h=400&fit=crop&crop=center&q=80', color: '#f0fdf4', isCustomizable: false, available: true },
+    { id: 'm19', name: 'Caesar Salad', category: 'food', basePrice: 6.00, emoji: '🥗', image: 'https://images.unsplash.com/photo-1546793665-c74683f339c1?w=400&h=400&fit=crop&crop=center&q=80', color: '#d1fae5', isCustomizable: false, available: true },
 
     // Pastry
-    { id: 'm20', name: 'Croissant', category: 'pastry', basePrice: 3.00, emoji: '🥐', color: '#fef3c7', isCustomizable: false, available: true },
-    { id: 'm21', name: 'Blueberry Muffin', category: 'pastry', basePrice: 3.50, emoji: '🧁', color: '#e0e7ff', isCustomizable: false, available: true },
-    { id: 'm22', name: 'Chocolate Cookie', category: 'pastry', basePrice: 2.50, emoji: '🍪', color: '#f5e6d3', isCustomizable: false, available: true },
-    { id: 'm23', name: 'Cheesecake', category: 'pastry', basePrice: 5.00, emoji: '🍰', color: '#fef9c3', isCustomizable: false, available: true },
-    { id: 'm24', name: 'Tiramisu', category: 'pastry', basePrice: 5.50, emoji: '🍮', color: '#f5e6d3', isCustomizable: false, available: true },
+    { id: 'm20', name: 'Croissant', category: 'pastry', basePrice: 3.00, emoji: '🥐', image: 'https://images.unsplash.com/photo-1662116765994-1e4200a0f17c?w=400&h=400&fit=crop&crop=center&q=80', color: '#fef3c7', isCustomizable: false, available: true },
+    { id: 'm21', name: 'Blueberry Muffin', category: 'pastry', basePrice: 3.50, emoji: '🧁', image: 'https://images.unsplash.com/photo-1607958996333-41aef7caefaa?w=400&h=400&fit=crop&crop=center&q=80', color: '#e0e7ff', isCustomizable: false, available: true },
+    { id: 'm22', name: 'Chocolate Cookie', category: 'pastry', basePrice: 2.50, emoji: '🍪', image: 'https://images.unsplash.com/photo-1499636136210-6f4ee915583e?w=400&h=400&fit=crop&crop=center&q=80', color: '#f5e6d3', isCustomizable: false, available: true },
+    { id: 'm23', name: 'Cheesecake', category: 'pastry', basePrice: 5.00, emoji: '🍰', image: 'https://images.unsplash.com/photo-1524351199678-941a58a3df50?w=400&h=400&fit=crop&crop=center&q=80', color: '#fef9c3', isCustomizable: false, available: true },
+    { id: 'm24', name: 'Tiramisu', category: 'pastry', basePrice: 5.50, emoji: '🍮', image: 'https://images.unsplash.com/photo-1571877227200-a0d98ea607e9?w=400&h=400&fit=crop&crop=center&q=80', color: '#f5e6d3', isCustomizable: false, available: true },
 ];
 
 // ===== ORDER QUEUE =====

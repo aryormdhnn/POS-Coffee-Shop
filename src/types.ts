@@ -12,6 +12,7 @@ export interface MenuItem {
     category: 'coffee' | 'non-coffee' | 'tea' | 'food' | 'pastry';
     basePrice: number;
     emoji: string;
+    image: string;
     color: string;
     isCustomizable: boolean;
     available: boolean;

@@ -106,22 +106,24 @@ export default function RegisterView({ products, searchQuery, onAddToCart }: Reg
                     <button
                         key={product.id}
                         onClick={() => handleProductTap(product)}
-                        className={`group relative flex flex-col items-center p-4 rounded-2xl bg-white border border-[var(--color-border)]
+                        className={`group relative flex flex-col rounded-2xl bg-white border border-[var(--color-border)] overflow-hidden
               hover:border-amber-600/40 hover:shadow-lg hover:shadow-amber-600/10 hover:-translate-y-0.5
               active:scale-95 transition-all duration-200 cursor-pointer text-left
               ${tappedId === product.id ? 'ring-2 ring-amber-600 scale-95' : ''}`}
                         style={{ animationDelay: `${index * 30}ms`, animation: 'slideUp 0.3s ease forwards' }}
                     >
-                        <div className="w-14 h-14 rounded-2xl flex items-center justify-center text-2xl mb-2.5 transition-transform group-hover:scale-110" style={{ backgroundColor: product.color }}>
-                            {product.emoji}
+                        <div className="relative w-full aspect-square overflow-hidden bg-gray-100 rounded-t-2xl">
+                            <img src={product.image} alt={product.name} className="w-full h-full object-cover object-center transition-transform duration-300 group-hover:scale-110" loading="lazy" />
+                            {product.isCustomizable && (
+                                <span className="absolute top-2 left-2 text-[10px] font-bold text-amber-800 bg-amber-100/90 backdrop-blur-sm px-2 py-0.5 rounded-md">Customizable</span>
+                            )}
+                            <div className="absolute top-2 right-2 w-7 h-7 rounded-full bg-white/80 backdrop-blur-sm group-hover:bg-amber-700 flex items-center justify-center transition-all duration-200">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" className="text-gray-600 group-hover:text-white transition-colors" strokeWidth="3" strokeLinecap="round"><path d="M12 5v14M5 12h14" /></svg>
+                            </div>
                         </div>
-                        <span className="text-sm font-semibold text-[var(--color-text)] text-center leading-tight mb-1">{product.name}</span>
-                        <span className="text-base font-bold text-amber-700">${product.basePrice.toFixed(2)}</span>
-                        {product.isCustomizable && (
-                            <span className="mt-1 text-[10px] font-medium text-amber-600 bg-amber-50 px-2 py-0.5 rounded-md">Customizable</span>
-                        )}
-                        <div className="absolute top-2 right-2 w-6 h-6 rounded-full bg-amber-700/0 group-hover:bg-amber-700 flex items-center justify-center transition-all duration-200 opacity-0 group-hover:opacity-100">
-                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="3" strokeLinecap="round"><path d="M12 5v14M5 12h14" /></svg>
+                        <div className="p-3 flex flex-col items-center">
+                            <span className="text-sm font-semibold text-[var(--color-text)] text-center leading-tight mb-1">{product.name}</span>
+                            <span className="text-base font-bold text-amber-700">${product.basePrice.toFixed(2)}</span>
                         </div>
                     </button>
                 ))}
@@ -137,16 +139,15 @@ export default function RegisterView({ products, searchQuery, onAddToCart }: Reg
             {customizing && (
                 <div className="fixed inset-0 bg-black/40 backdrop-blur-sm z-50 flex items-center justify-center" onClick={() => setCustomizing(null)}>
                     <div className="bg-white rounded-3xl p-6 w-[440px] max-h-[90vh] overflow-y-auto shadow-2xl" onClick={(e) => e.stopPropagation()} style={{ animation: 'scaleIn 0.25s ease' }}>
-                        {/* Header */}
-                        <div className="flex items-center gap-3 mb-5">
-                            <div className="w-14 h-14 rounded-2xl flex items-center justify-center text-3xl" style={{ backgroundColor: customizing.color }}>
-                                {customizing.emoji}
+                        {/* Hero Image */}
+                        <div className="-mx-6 -mt-6 mb-4 h-40 relative overflow-hidden rounded-t-3xl">
+                            <img src={customizing.image} alt={customizing.name} className="w-full h-full object-cover" />
+                            <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
+                            <button onClick={() => setCustomizing(null)} className="absolute top-3 right-3 w-8 h-8 rounded-full bg-white/80 backdrop-blur-sm hover:bg-white flex items-center justify-center text-gray-600 transition-colors">✕</button>
+                            <div className="absolute bottom-3 left-4">
+                                <h2 className="text-lg font-bold text-white">{customizing.name}</h2>
+                                <p className="text-sm text-white/80">Customize your drink</p>
                             </div>
-                            <div>
-                                <h2 className="text-lg font-bold text-[var(--color-text)]">{customizing.name}</h2>
-                                <p className="text-sm text-[var(--color-text-secondary)]">Customize your drink</p>
-                            </div>
-                            <button onClick={() => setCustomizing(null)} className="ml-auto w-8 h-8 rounded-lg hover:bg-gray-100 flex items-center justify-center text-gray-400">✕</button>
                         </div>
 
                         {/* Size */}
